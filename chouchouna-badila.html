@@ -1,0 +1,260 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>CHOUCHOUNA BADILA MARKET</title>
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600&family=Playfair+Display:wght@600&display=swap" rel="stylesheet">
+  <style>
+    * { box-sizing: border-box; }
+    body { margin: 0; font-family: 'Poppins', sans-serif; background: #f8f9fa; overflow-x: hidden; }
+
+    /* HEADER AVEC TON IMAGE */
+    header {
+      color: white;
+      text-align: center;
+      padding: 120px 20px;
+      position: relative;
+      background-image: url('fond-accueil.jpg'); /* Assure-toi que le nom du fichier est exact */
+      background-size: cover;
+      background-position: center;
+      background-attachment: fixed;
+    }
+
+    header::before {
+      content: "";
+      position: absolute;
+      top: 0; left: 0; width: 100%; height: 100%;
+      background: rgba(0, 0, 0, 0.5); /* Filtre pour la lisibilité */
+      z-index: 1;
+    }
+
+    header h1, header p, .search-bar, #cartBtn { position: relative; z-index: 2; }
+
+    h1 { font-family: 'Playfair Display', serif; font-size: 2.5rem; letter-spacing: 2px; margin: 0; text-shadow: 2px 2px 4px rgba(0,0,0,0.5); }
+    .slogan { font-size: 1.1rem; opacity: 0.9; margin: 15px 0; }
+
+    .search-bar input {
+      padding: 15px; width: 100%; max-width: 500px;
+      border: none; border-radius: 30px; margin-top: 20px;
+      box-shadow: 0 4px 15px rgba(0,0,0,0.2); outline: none;
+    }
+
+    #cartBtn {
+      position: absolute; right: 30px; top: 30px;
+      background: #ff6600; border: none; padding: 12px 20px;
+      color: white; cursor: pointer; border-radius: 50px; font-weight: bold;
+      box-shadow: 0 4px 10px rgba(0,0,0,0.3); transition: 0.3s;
+    }
+
+    /* FILTRES */
+    .filters { 
+      padding: 25px; background: white; display: flex; 
+      justify-content: center; flex-wrap: wrap; gap: 10px; 
+      position: sticky; top: 0; z-index: 100; box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+    }
+
+    .filters button {
+      padding: 8px 18px; border: 1px solid #eee; background: #fff;
+      cursor: pointer; border-radius: 20px; transition: 0.3s; font-size: 0.9rem;
+    }
+
+    .filters button:hover, .filters button.active { background: #111; color: white; border-color: #111; }
+
+    /* GRILLE PRODUITS */
+    .product-grid {
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+      gap: 25px; padding: 40px; max-width: 1300px; margin: 0 auto;
+    }
+
+    .product {
+      background: white; border-radius: 15px; overflow: hidden;
+      box-shadow: 0 5px 15px rgba(0,0,0,0.05); transition: 0.3s;
+      display: flex; flex-direction: column;
+    }
+
+    .product:hover { transform: translateY(-8px); box-shadow: 0 10px 25px rgba(0,0,0,0.1); }
+    
+    .img-container { width: 100%; height: 250px; overflow: hidden; background: #eee; }
+    .product img { width: 100%; height: 100%; object-fit: cover; transition: 0.5s; }
+    .product:hover img { scale: 1.1; }
+
+    .p-info { padding: 20px; flex-grow: 1; display: flex; flex-direction: column; }
+    .p-info h3 { margin: 0 0 10px 0; font-size: 1.1rem; color: #222; }
+    .price { font-size: 1.2rem; font-weight: 600; color: #ff6600; margin-bottom: 15px; }
+
+    .addBtn {
+      background: #111; color: white; border: none; padding: 12px;
+      border-radius: 8px; cursor: pointer; font-weight: bold; width: 100%;
+      margin-top: auto; transition: 0.3s;
+    }
+    .addBtn:hover { background: #ff6600; }
+
+    /* PANIER SIDEBAR */
+    #cartSidebar {
+      position: fixed; right: -100%; top: 0; width: 100%; max-width: 400px;
+      height: 100%; background: white; z-index: 2000; padding: 40px 25px;
+      box-shadow: -10px 0 30px rgba(0,0,0,0.2); transition: 0.5s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+    #cartSidebar.open { right: 0; }
+    .close-cart { background: none; border: none; font-size: 2rem; cursor: pointer; float: right; }
+
+    /* FOOTER */
+    footer { background: #111; color: white; padding: 60px 20px; text-align: center; margin-top: 50px; }
+    .askBtn { background: #25D366; color: white; border: none; padding: 15px 30px; border-radius: 8px; cursor: pointer; margin: 10px; font-weight: bold; }
+
+    #notification {
+      position: fixed; bottom: 20px; left: 50%; transform: translateX(-50%);
+      background: #333; color: white; padding: 12px 25px; border-radius: 50px;
+      opacity: 0; transition: 0.4s; z-index: 3000; pointer-events: none;
+    }
+    #notification.show { opacity: 1; }
+  </style>
+</head>
+<body>
+
+  <header>
+    <button id="cartBtn">🛒 Mon Panier (<span id="cartCount">0</span>)</button>
+    <h1>CHOUCHOUNA BADILA MARKET</h1>
+    <p class="slogan">Votre confort commence ici - Qualité & Élégance</p>
+    <div class="search-bar">
+      <input type="text" id="searchInput" placeholder="Rechercher un meuble, un habit, de la déco...">
+    </div>
+  </header>
+
+  <section class="filters" id="filterBar">
+    <button class="active" onclick="filterProducts('all', this)">Tous</button>
+    <button onclick="filterProducts('meuble', this)">Meubles</button>
+    <button onclick="filterProducts('electronique', this)">Électronique</button>
+    <button onclick="filterProducts('deco', this)">Décoration</button>
+    <button onclick="filterProducts('mode', this)">Mode</button>
+    <button onclick="filterProducts('maison', this)">Maison & Travaux</button>
+  </section>
+
+  <main id="products" class="product-grid"></main>
+
+  <div id="cartSidebar">
+    <button class="close-cart" onclick="toggleCart()">×</button>
+    <h2>Mon Panier</h2>
+    <div id="cartItems"><p>Le panier est vide.</p></div>
+    <div id="cartTotal" style="margin: 20px 0; font-weight: bold; font-size: 1.4rem;"></div>
+    <button id="checkout" style="background:#25D366; color:white; width:100%; padding:15px; border:none; border-radius:8px; cursor:pointer; font-weight:bold;" onclick="sendWhatsApp()">Commander via WhatsApp</button>
+  </div>
+
+  <div id="notification"></div>
+
+  <footer>
+    <p>© 2026 Chouchouna Badila Market - Tous droits réservés</p>
+    <p>Contact pro : chriskayickaynazudi@gmail.com</p>
+    <div>
+      <a href="https://wa.me/243846929038" target="_blank"><button class="askBtn">WhatsApp</button></a>
+    </div>
+    <p style="opacity: 0.5; font-size: 0.8rem; margin-top: 20px;">Développé par Chris Kayi</p>
+  </footer>
+
+  <script>
+    const rate = 2800;
+
+    // TA LISTE DE 25 PRODUITS
+    const products = [
+      {id:1, name:"Le Divan (Canapé Luxe)", price:850, category:"meuble", image:"diva.jpg"},
+      {id:2, name:"Vitrine Moderne en Verre", price:320, category:"meuble", image:"vitrine.jpg"},
+      {id:3, name:"Salle à manger (6 Chaises)", price:650, category:"meuble", image:"https://images.unsplash.com/photo-1617806118233-18e1db207af6?auto=format&fit=crop&w=500"},
+      {id:4, name:"Salle à manger (4 Chaises)", price:450, category:"meuble", image:"https://images.unsplash.com/photo-1577144816479-974e279f055b?auto=format&fit=crop&w=500"},
+      {id:5, name:"Table Salon Marbre + Meuble TV", price:550, category:"meuble", image:"https://images.unsplash.com/photo-1600585152220-90363fe7e115?auto=format&fit=crop&w=500"},
+      {id:6, name:"Plasma Smart TV 85\"", price:1200, category:"electronique", image:"https://images.unsplash.com/photo-1593359677879-a4bb92f829d1?auto=format&fit=crop&w=500"},
+      {id:7, name:"Plasma LED 32\"", price:180, category:"electronique", image:"https://images.unsplash.com/photo-1552282324-4e44466d6572?auto=format&fit=crop&w=500"},
+      {id:8, name:"Split Airco 18000 BTU", price:750, category:"electronique", image:"https://images.unsplash.com/photo-1631545729918-46c6328a2480?auto=format&fit=crop&w=500"},
+      {id:9, name:"Split Airco 9000 BTU", price:400, category:"electronique", image:"https://images.unsplash.com/photo-1585338107529-13afc5f02586?auto=format&fit=crop&w=500"},
+      {id:10, name:"Ventilateur sur pied Silencieux", price:45, category:"electronique", image:"https://images.unsplash.com/photo-1565151443-325814491ee9?auto=format&fit=crop&w=500"},
+      {id:11, name:"Abat-jour Design Doré", price:65, category:"deco", image:"https://images.unsplash.com/photo-1534073828943-f801091bb18c?auto=format&fit=crop&w=500"},
+      {id:12, name:"Système Home Cinéma 5.1", price:280, category:"electronique", image:"https://images.unsplash.com/photo-1545454675-3531b543be5d?auto=format&fit=crop&w=500"},
+      {id:13, name:"Sous-table (Table Basse)", price:90, category:"meuble", image:"https://images.unsplash.com/photo-1533090481720-856c6e3c1fdc?auto=format&fit=crop&w=500"},
+      {id:14, name:"Sac à main Dame Prestige", price:55, category:"mode", image:"https://images.unsplash.com/photo-1584917033904-47e08ef7d9d0?auto=format&fit=crop&w=500"},
+      {id:15, name:"Chaussures Talons Soirée", price:40, category:"mode", image:"https://images.unsplash.com/photo-1543163521-1bf539c55dd2?auto=format&fit=crop&w=500"},
+      {id:16, name:"Ketch / Sneakers Sport", price:35, category:"mode", image:"https://images.unsplash.com/photo-1542291026-7eec264c27ff?auto=format&fit=crop&w=500"},
+      {id:17, name:"Babouches Confort", price:15, category:"mode", image:"https://images.unsplash.com/photo-1603487759130-919d75a6f875?auto=format&fit=crop&w=500"},
+      {id:18, name:"Tapis Salon Grand Format", price:120, category:"deco", image:"https://images.unsplash.com/photo-1575414003591-ece8d0416c7a?auto=format&fit=crop&w=500"},
+      {id:19, name:"Pot de Fleur en Céramique", price:25, category:"deco", image:"pot de fleur.jpg"},
+      {id:20, name:"Lot de Tiges de Fleurs", price:10, category:"deco", image:"https://images.unsplash.com/photo-1526047932273-341f2a7631f9?auto=format&fit=crop&w=500"},
+      {id:21, name:"Thermos Assiette Isotherme", price:30, category:"maison", image:"https://images.unsplash.com/photo-1610557892470-55d9e80e0bce?auto=format&fit=crop&w=500"},
+      {id:22, name:"Tableau Mural Abstrait", price:75, category:"deco", image:"https://images.unsplash.com/photo-1582555172866-f73bb12a2ab3?auto=format&fit=crop&w=500"},
+      {id:23, name:"Lave-main Céramique Blanc", price:110, category:"maison", image:"https://images.unsplash.com/photo-1584622650111-993a426fbf0a?auto=format&fit=crop&w=500"},
+      {id:24, name:"Drap de lit (Coton Royal)", price:45, category:"maison", image:"drap.jpg"},
+      {id:25, name:"Rallonge Électrique 5M", price:12, category:"electronique", image:"https://images.unsplash.com/photo-1558403194-611308249627?auto=format&fit=crop&w=500"}
+    ];
+
+    let cart = [];
+    const productContainer = document.getElementById("products");
+
+    function displayProducts(list) {
+      productContainer.innerHTML = "";
+      list.forEach(p => {
+        const fc = (p.price * rate).toLocaleString();
+        productContainer.innerHTML += `
+          <div class="product">
+            <div class="img-container"><img src="${p.image}" alt="${p.name}"></div>
+            <div class="p-info">
+              <h3>${p.name}</h3>
+              <p class="price">$${p.price} | ${fc} FC</p>
+              <button class="addBtn" onclick="addToCart(${p.id})">Ajouter au panier</button>
+            </div>
+          </div>
+        `;
+      });
+    }
+
+    function filterProducts(cat, btn) {
+      document.querySelectorAll('.filters button').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      if (cat === 'all') displayProducts(products);
+      else displayProducts(products.filter(p => p.category === cat));
+    }
+
+    document.getElementById("searchInput").addEventListener("input", (e) => {
+      const term = e.target.value.toLowerCase();
+      displayProducts(products.filter(p => p.name.toLowerCase().includes(term)));
+    });
+
+    function addToCart(id) {
+      const p = products.find(x => x.id === id);
+      const exist = cart.find(x => x.id === id);
+      if (exist) exist.qty++; else cart.push({...p, qty: 1});
+      updateCart();
+      showNotif("Produit ajouté !");
+    }
+
+    function updateCart() {
+      document.getElementById("cartCount").innerText = cart.reduce((s, i) => s + i.qty, 0);
+      const itemsDiv = document.getElementById("cartItems");
+      if (cart.length === 0) { itemsDiv.innerHTML = "<p>Vide.</p>"; return; }
+      itemsDiv.innerHTML = cart.map(i => `
+        <div style="display:flex; justify-content:space-between; margin-bottom:15px; border-bottom:1px solid #eee; padding-bottom:5px;">
+          <span>${i.name} (x${i.qty})</span>
+          <strong>$${i.price * i.qty}</strong>
+        </div>
+      `).join("");
+      const total = cart.reduce((s, i) => s + i.price * i.qty, 0);
+      document.getElementById("cartTotal").innerText = `Total : $${total}`;
+    }
+
+    function toggleCart() { document.getElementById("cartSidebar").classList.toggle("open"); }
+    document.getElementById("cartBtn").onclick = toggleCart;
+
+    function showNotif(m) {
+      const n = document.getElementById("notification"); n.innerText = m; n.classList.add("show");
+      setTimeout(() => n.classList.remove("show"), 2000);
+    }
+
+    function sendWhatsApp() {
+      if (cart.length === 0) return;
+      let msg = "Bonjour Chouchouna Market, je commande :%0A";
+      cart.forEach(i => msg += `- ${i.name} (x${i.qty})%0A`);
+      msg += `%0A*TOTAL : $${cart.reduce((s, i) => s + i.price * i.qty, 0)}*`;
+      window.open(`https://wa.me/243846929038?text=${msg}`, '_blank');
+    }
+
+    displayProducts(products);
+  </script>
+</body>
+</html>
